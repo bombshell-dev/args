@@ -60,17 +60,5 @@
   "volta": {
     "node": "22.14.0"
   },
-  "packageManager": "pnpm@10.7.0",
-  "devEngines": {
-    "runtime": {
-      "name": "node",
-      "version": "22.14.0",
-      "onFail": "error"
-    },
-    "packageManager": {
-      "name": "pnpm",
-      "version": "10.7.0",
-      "onFail": "error"
-    }
-  }
+  "packageManager": "pnpm@10.7.0"
 }
