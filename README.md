@@ -1,6 +1,6 @@
 # `@bomb.sh/args`
 
-A <1kB library for parsing CLI flags. Inspired by Deno's `std/cli` [`parseArgs`](https://github.com/denoland/std/blob/main/cli/parse_args.ts) module.
+A tiny library (<1kB minified and gzipped) for parsing CLI flags. Inspired by Deno's `std/cli` [`parseArgs`](https://github.com/denoland/std/blob/main/cli/parse_args.ts) module.
 
 ### Features
 

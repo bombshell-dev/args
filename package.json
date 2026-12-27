@@ -27,7 +27,7 @@
   },
   "scripts": {
     "dev": "bsh dev",
-    "build": "bsh build --minify",
+    "build": "bsh build",
     "format": "bsh format",
     "lint": "bsh lint",
     "test": "vitest run"
