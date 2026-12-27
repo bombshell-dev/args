@@ -16,8 +16,7 @@
     "minimist"
   ],
   "files": [
-    "dist",
-    "CHANGELOG.md"
+    "dist"
   ],
   "exports": {
     ".": {
