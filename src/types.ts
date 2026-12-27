@@ -1,15 +1,14 @@
 /** Combines recursively all intersection types and returns a new single type. */
-type Id<TRecord> = TRecord extends Record<string, unknown>
-	? TRecord extends infer InferredRecord
-		? { [Key in keyof InferredRecord]: Id<InferredRecord[Key]> }
-		: never
-	: TRecord;
+type Id<TRecord> =
+	TRecord extends Record<string, unknown>
+		? TRecord extends infer InferredRecord
+			? { [Key in keyof InferredRecord]: Id<InferredRecord[Key]> }
+			: never
+		: TRecord;
 
 /** Converts a union type `A | B | C` into an intersection type `A & B & C`. */
 type UnionToIntersection<TValue> = (
-	TValue extends unknown
-		? (args: TValue) => unknown
-		: never
+	TValue extends unknown ? (args: TValue) => unknown : never
 ) extends (args: infer R) => unknown
 	? R extends Record<string, unknown>
 		? R
@@ -27,9 +26,7 @@ type UseTypes<
 	TBooleans extends BooleanType,
 	TStrings extends StringType,
 	TCollectable extends Collectable,
-> = undefined extends (false extends TBooleans ? undefined : TBooleans) &
-	TCollectable &
-	TStrings
+> = undefined extends (false extends TBooleans ? undefined : TBooleans) & TCollectable & TStrings
 	? false
 	: true;
 
@@ -44,24 +41,22 @@ export type Values<
 	TNegatable extends Negatable,
 	TDefault extends Record<string, unknown> | undefined,
 	TAliases extends Aliases | undefined,
-> = UseTypes<TBooleans, TStrings, TCollectable> extends true
-	? Record<string, unknown> &
-			AddAliases<
-				SpreadDefaults<
-					CollectValues<TStrings, string, TCollectable, TNegatable> &
-						RecursiveRequired<CollectValues<TBooleans, boolean, TCollectable>> &
-						CollectUnknownValues<TBooleans, TStrings, TCollectable, TNegatable>,
-					DedotRecord<TDefault>
-				>,
-				TAliases
-			>
-	: // deno-lint-ignore no-explicit-any
-		Record<string, any>;
+> =
+	UseTypes<TBooleans, TStrings, TCollectable> extends true
+		? Record<string, unknown> &
+				AddAliases<
+					SpreadDefaults<
+						CollectValues<TStrings, string, TCollectable, TNegatable> &
+							RecursiveRequired<CollectValues<TBooleans, boolean, TCollectable>> &
+							CollectUnknownValues<TBooleans, TStrings, TCollectable, TNegatable>,
+						DedotRecord<TDefault>
+					>,
+					TAliases
+				>
+		: // deno-lint-ignore no-explicit-any
+			Record<string, any>;
 
-export type Aliases<
-	TArgNames = string,
-	TAliasNames extends string = string,
-> = Partial<
+export type Aliases<TArgNames = string, TAliasNames extends string = string> = Partial<
 	Record<Extract<TArgNames, string>, TAliasNames | ReadonlyArray<TAliasNames>>
 >;
 
@@ -69,10 +64,7 @@ type AddAliases<TArgs, TAliases extends Aliases | undefined> = {
 	[TArgName in keyof TArgs as AliasNames<TArgName, TAliases>]: TArgs[TArgName];
 };
 
-type AliasNames<
-	TArgName,
-	TAliases extends Aliases | undefined,
-> = TArgName extends keyof TAliases
+type AliasNames<TArgName, TAliases extends Aliases | undefined> = TArgName extends keyof TAliases
 	? string extends TAliases[TArgName]
 		? TArgName
 		: TAliases[TArgName] extends string
@@ -96,9 +88,10 @@ type SpreadDefaults<TArgs, TDefaults> = TDefaults extends undefined
 	: TArgs extends Record<string, unknown>
 		? Omit<TArgs, keyof TDefaults> & {
 				[Default in keyof TDefaults]: Default extends keyof TArgs
-					?
-							| (TArgs[Default] & TDefaults[Default])
-							| TDefaults[Default] extends Record<string, unknown>
+					? (TArgs[Default] & TDefaults[Default]) | TDefaults[Default] extends Record<
+							string,
+							unknown
+						>
 						? NonNullable<SpreadDefaults<TArgs[Default], TDefaults[Default]>>
 						: TDefaults[Default] | NonNullable<TArgs[Default]>
 					: unknown;
@@ -125,11 +118,12 @@ type MapDefaults<TArgNames extends ArgType> = Partial<
 	Record<TArgNames extends string ? TArgNames : string, unknown>
 >;
 
-type RecursiveRequired<TRecord> = TRecord extends Record<string, unknown>
-	? {
-			[Key in keyof TRecord]-?: RecursiveRequired<TRecord[Key]>;
-		}
-	: TRecord;
+type RecursiveRequired<TRecord> =
+	TRecord extends Record<string, unknown>
+		? {
+				[Key in keyof TRecord]-?: RecursiveRequired<TRecord[Key]>;
+			}
+		: TRecord;
 
 /** Same as `MapTypes` but also supports collectable options. */
 type CollectValues<
@@ -144,13 +138,7 @@ type CollectValues<
 				: MapTypes<Exclude<TArgNames, TCollectable>, TType, TNegatable>) &
 				(Extract<TArgNames, TCollectable> extends never
 					? Record<never, never>
-					: RecursiveRequired<
-							MapTypes<
-								Extract<TArgNames, TCollectable>,
-								Array<TType>,
-								TNegatable
-							>
-						>)
+					: RecursiveRequired<MapTypes<Extract<TArgNames, TCollectable>, Array<TType>, TNegatable>>)
 		: MapTypes<TArgNames, TType, TNegatable>
 >;
 
@@ -170,12 +158,7 @@ type MapTypes<
 				>;
 			}
 		: TArgNames extends string
-			? Partial<
-					Record<
-						TArgNames,
-						TNegatable extends TArgNames ? TType | false : TType
-					>
-				>
+			? Partial<Record<TArgNames, TNegatable extends TArgNames ? TType | false : TType>>
 			: Record<never, never>;
 
 type CollectUnknownValues<
@@ -207,22 +190,18 @@ type CollectUnknownValues<
 >;
 
 /** Converts `{ "foo.bar.baz": unknown }` into `{ foo: { bar: { baz: unknown } } }`. */
-type DedotRecord<TRecord> = Record<string, unknown> extends TRecord
-	? TRecord
-	: TRecord extends Record<string, unknown>
-		? UnionToIntersection<
-				ValueOf<{
-					[Key in keyof TRecord]: Key extends string
-						? Dedot<Key, TRecord[Key]>
-						: never;
-				}>
-			>
-		: TRecord;
+type DedotRecord<TRecord> =
+	Record<string, unknown> extends TRecord
+		? TRecord
+		: TRecord extends Record<string, unknown>
+			? UnionToIntersection<
+					ValueOf<{
+						[Key in keyof TRecord]: Key extends string ? Dedot<Key, TRecord[Key]> : never;
+					}>
+				>
+			: TRecord;
 
-type Dedot<
-	TKey extends string,
-	TValue,
-> = TKey extends `${infer Name}.${infer Rest}`
+type Dedot<TKey extends string, TValue> = TKey extends `${infer Name}.${infer Rest}`
 	? { [Key in Name]: Dedot<Rest, TValue> }
 	: { [Key in TKey]: TValue };
 
@@ -245,9 +224,7 @@ export interface ParseOptions<
 	TBooleans extends BooleanType = BooleanType,
 	TStrings extends StringType = StringType,
 	TCollectable extends Collectable = Collectable,
-	TDefault extends Record<string, unknown> | undefined =
-		| Record<string, unknown>
-		| undefined,
+	TDefault extends Record<string, unknown> | undefined = Record<string, unknown> | undefined,
 	TAliases extends Aliases | undefined = Aliases | undefined,
 > {
 	/**
