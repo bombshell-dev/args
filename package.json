@@ -20,21 +20,20 @@
   ],
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
+      "types": "./dist/index.d.mts",
+      "import": "./dist/index.mjs"
     },
     "./package.json": "./package.json"
   },
   "scripts": {
     "dev": "bsh dev",
-    "build": "bsh build && tsc -p .",
+    "build": "bsh build --minify",
     "format": "bsh format",
     "lint": "bsh lint",
     "test": "vitest run"
   },
-  "dependencies": {},
   "devDependencies": {
-    "@bomb.sh/tools": "^0.0.5",
+    "@bomb.sh/tools": "^0.9.1",
     "@changesets/cli": "^2.29.8",
     "benchmark": "^2.1.4",
     "chalk": "^5.6.2",

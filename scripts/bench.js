@@ -3,7 +3,7 @@ import benchmark from "benchmark";
 import minimist from 'minimist';
 import mri from 'mri';
 import yargs from 'yargs-parser';
-import { parse as ultraflag } from "../dist/index.js";
+import { parse as ultraflag } from "../dist/index.mjs";
 
 const bench = new benchmark.Suite();
 const args = ['--a=1', '-b', '--bool', '--no-boop', '--multi=foo', '--multi=baz', '-xyz'];
