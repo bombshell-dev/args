@@ -15,6 +15,10 @@
     "yargs",
     "minimist"
   ],
+  "files": [
+    "dist",
+    "CHANGELOG.md"
+  ],
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -24,11 +28,12 @@
   },
   "scripts": {
     "dev": "bsh dev",
-    "build": "bsh build",
+    "build": "bsh build && tsc -p .",
     "format": "bsh format",
     "lint": "bsh lint",
     "test": "vitest run"
   },
+  "dependencies": {},
   "devDependencies": {
     "@bomb.sh/tools": "^0.0.5",
     "@changesets/cli": "^2.29.8",
