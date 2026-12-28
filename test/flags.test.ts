@@ -100,6 +100,30 @@ describe("flags", () => {
 });
 
 describe("dotted", () => {
+  it("preserves siblings at each shared level", () => {
+    expect(parse(["--a.b=1", "--a.c=2"])).toEqual({ _: [], a: { b: 1, c: 2 } });
+    expect(parse(["--a.b.c=1", "--a.b.d", "2", "--a.e=3"])).toEqual({
+      _: [],
+      a: { b: { c: 1, d: 2 }, e: 3 },
+    });
+  });
+
+  it("keeps nested defaults without modifying them", () => {
+    const defaults = { a: { b: [1] } };
+    expect(parse(["--a.c=2", "--a.b=3"], { default: defaults, array: ["a.b"] })).toEqual({
+      _: [],
+      a: { b: [1, 3], c: 2 },
+    });
+    expect(defaults).toEqual({ a: { b: [1] } });
+  });
+
+  it("collects repeated dotted flags alongside siblings", () => {
+    expect(parse(["--a.b=1", "--a.c=2", "--a.b=3"], { array: ["a.b"] })).toEqual({
+      _: [],
+      a: { b: [1, 3], c: 2 },
+    });
+  });
+
   it("-a.a1 1 -b.b1 2 -c.c1 3 -d -e", () => {
     const input = ["-a.a1", "1", "-b.b1", "2", "-c.c1", "3", "-d", "-e"];
     const output = {
