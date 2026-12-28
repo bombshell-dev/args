@@ -18,7 +18,12 @@ const set = (obj: NestedMapping, key: string, value: any, type?: string) => {
 		const parts = key.split(".");
 		for (let i = 0; i < parts.length - 1; i++) {
 			const k = parts[i];
-			const tmp = {};
+			const current = Object.getOwnPropertyDescriptor(obj, k)?.value;
+			// Copy the branch so dotted flags don't mutate nested defaults.
+			const tmp =
+				current && typeof current === "object" && !Array.isArray(current)
+					? { ...current }
+					: {};
 			set(obj, k, tmp);
 			obj = tmp;
 		}
@@ -26,7 +31,7 @@ const set = (obj: NestedMapping, key: string, value: any, type?: string) => {
 	}
 	if (type === "array" && obj[key] !== undefined) {
 		if (Array.isArray(obj[key])) {
-			(obj[key] as any[]).push(value);
+			obj[key] = [...(obj[key] as unknown[]), value];
 		} else {
 			obj[key] = [obj[key], value];
 		}
